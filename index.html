@@ -1,0 +1,286 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>Revendedora Áquila</title>
+  <link rel="manifest" href="manifest.json">
+  <meta name="theme-color" content="#36CFC9">
+  <style>
+    :root{
+      --tiffany:#36CFC9;
+      --dark:#123;
+      --light:#f7fbfb;
+      --card:#ffffff;
+      --muted:#6b7280;
+      --danger:#e53935;
+      --ok:#0f9d58;
+      --border:#e5e7eb;
+    }
+    *{box-sizing:border-box}
+    body{
+      margin:0;
+      font-family: -apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Arial,sans-serif;
+      background:var(--light);
+      color:var(--dark);
+    }
+    header{
+      background:linear-gradient(135deg,var(--tiffany),#8ff4ef);
+      padding:22px 16px 26px;
+      color:#063b3a;
+      border-bottom-left-radius:24px;
+      border-bottom-right-radius:24px;
+      box-shadow:0 8px 25px rgba(0,0,0,.08);
+    }
+    header h1{margin:0;font-size:24px}
+    header p{margin:6px 0 0;font-size:14px}
+    main{padding:14px; padding-bottom:88px; max-width:760px; margin:auto}
+    .grid{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+    .card{
+      background:var(--card);
+      border:1px solid var(--border);
+      border-radius:18px;
+      padding:14px;
+      box-shadow:0 5px 16px rgba(0,0,0,.04);
+      margin-bottom:12px;
+    }
+    .metric .label{font-size:12px;color:var(--muted)}
+    .metric .value{font-size:22px;font-weight:800;margin-top:6px}
+    h2{font-size:19px;margin:6px 0 12px}
+    label{display:block;font-size:13px;color:var(--muted);margin:10px 0 5px}
+    input,select,textarea{
+      width:100%;
+      padding:12px;
+      border:1px solid var(--border);
+      border-radius:12px;
+      font-size:16px;
+      background:#fff;
+    }
+    button{
+      border:0;
+      background:var(--tiffany);
+      color:#063b3a;
+      font-weight:800;
+      padding:12px 14px;
+      border-radius:13px;
+      font-size:15px;
+      cursor:pointer;
+      width:100%;
+      margin-top:10px;
+    }
+    button.secondary{background:#edf7f7}
+    button.danger{background:#ffe4e4;color:#a30000}
+    nav{
+      position:fixed;
+      left:0;right:0;bottom:0;
+      background:#fff;
+      border-top:1px solid var(--border);
+      display:grid;
+      grid-template-columns:repeat(5,1fr);
+      max-width:760px;
+      margin:auto;
+      box-shadow:0 -6px 18px rgba(0,0,0,.06);
+    }
+    nav button{
+      background:#fff;
+      margin:0;
+      border-radius:0;
+      padding:9px 3px;
+      font-size:11px;
+      color:#456;
+    }
+    nav button.active{color:#008a83;background:#ecffff}
+    section{display:none}
+    section.active{display:block}
+    .row{
+      display:flex;justify-content:space-between;gap:10px;align-items:center;
+      border-top:1px solid var(--border);padding:10px 0;
+    }
+    .row:first-child{border-top:0}
+    .small{font-size:12px;color:var(--muted)}
+    .tag{padding:4px 8px;border-radius:999px;background:#edf7f7;font-size:12px;font-weight:700}
+    .overdue{background:#ffe4e4;color:#a30000}
+    .paid{background:#e7f7ee;color:#006b3a}
+    .progress{height:12px;background:#e5e7eb;border-radius:999px;overflow:hidden;margin-top:8px}
+    .bar{height:100%;background:var(--tiffany);width:0%}
+    .whats{background:#25D366;color:#073b1f}
+    .empty{color:var(--muted);font-size:14px;text-align:center;padding:20px 0}
+  </style>
+</head>
+<body>
+<header>
+  <h1>Revendedora Áquila</h1>
+  <p>Organize vendas, clientes, pedidos e contas a receber.</p>
+</header>
+
+<main>
+  <section id="home" class="active">
+    <div class="grid">
+      <div class="card metric"><div class="label">Vendas do mês</div><div class="value" id="mVendas">R$ 0,00</div></div>
+      <div class="card metric"><div class="label">Lucro estimado</div><div class="value" id="mLucro">R$ 0,00</div></div>
+      <div class="card metric"><div class="label">A receber</div><div class="value" id="mReceber">R$ 0,00</div></div>
+      <div class="card metric"><div class="label">Clientes</div><div class="value" id="mClientes">0</div></div>
+    </div>
+    <div class="card">
+      <h2>Meta do mês</h2>
+      <label>Meta de vendas</label>
+      <input id="metaMes" type="number" placeholder="Ex: 5000" oninput="saveMeta()">
+      <div class="progress"><div class="bar" id="metaBar"></div></div>
+      <p class="small" id="metaTexto">0% da meta atingida</p>
+    </div>
+    <div class="card">
+      <h2>Atalho de venda</h2>
+      <button class="whats" onclick="shareCatalogo()">Enviar catálogo no WhatsApp</button>
+      <button class="secondary" onclick="go('calc')">Calcular preço de venda</button>
+    </div>
+  </section>
+
+  <section id="calc">
+    <div class="card">
+      <h2>Calculadora Áquila</h2>
+      <label>Custo da peça para revendedora</label>
+      <input id="custo" type="number" placeholder="Ex: 35">
+      <label>Margem desejada (%)</label>
+      <input id="margem" type="number" value="100">
+      <label>Taxa/embalagem/outros custos</label>
+      <input id="taxas" type="number" value="0">
+      <button onclick="calcular()">Calcular preço de venda</button>
+      <div id="resultadoCalc" class="card" style="margin-top:12px;background:#f5ffff;display:none"></div>
+    </div>
+  </section>
+
+  <section id="clientes">
+    <div class="card">
+      <h2>Clientes</h2>
+      <label>Nome</label><input id="cliNome" placeholder="Nome da cliente">
+      <label>WhatsApp</label><input id="cliWhats" placeholder="Ex: 54999999999">
+      <label>Preferência</label><input id="cliPref" placeholder="Anéis, berloques, correntes...">
+      <button onclick="addCliente()">Adicionar cliente</button>
+    </div>
+    <div class="card"><h2>Lista de clientes</h2><div id="listaClientes"></div></div>
+  </section>
+
+  <section id="receber">
+    <div class="card">
+      <h2>Contas a receber</h2>
+      <label>Cliente</label><input id="recCliente" placeholder="Nome da cliente">
+      <label>Valor</label><input id="recValor" type="number" placeholder="Ex: 180">
+      <label>Vencimento</label><input id="recVenc" type="date">
+      <button onclick="addReceber()">Adicionar cobrança</button>
+    </div>
+    <div class="card"><h2>Cobranças</h2><div id="listaReceber"></div></div>
+  </section>
+
+  <section id="pedidos">
+    <div class="card">
+      <h2>Pedido / Venda</h2>
+      <label>Cliente</label><input id="pedCliente" placeholder="Nome da cliente">
+      <label>Produto / referência</label><input id="pedProduto" placeholder="Ex: Anel coração ref. 1234">
+      <label>Preço de venda</label><input id="pedVenda" type="number">
+      <label>Custo</label><input id="pedCusto" type="number">
+      <button onclick="addPedido()">Salvar venda</button>
+    </div>
+    <div class="card"><h2>Vendas registradas</h2><div id="listaPedidos"></div></div>
+  </section>
+</main>
+
+<nav>
+  <button id="n-home" class="active" onclick="go('home')">Início</button>
+  <button id="n-calc" onclick="go('calc')">Calcular</button>
+  <button id="n-clientes" onclick="go('clientes')">Clientes</button>
+  <button id="n-receber" onclick="go('receber')">Receber</button>
+  <button id="n-pedidos" onclick="go('pedidos')">Vendas</button>
+</nav>
+
+<script>
+const money = v => (Number(v)||0).toLocaleString('pt-BR',{style:'currency',currency:'BRL'});
+const get = k => JSON.parse(localStorage.getItem(k) || '[]');
+const set = (k,v) => localStorage.setItem(k, JSON.stringify(v));
+
+function go(id){
+  document.querySelectorAll('section').forEach(s=>s.classList.remove('active'));
+  document.querySelectorAll('nav button').forEach(b=>b.classList.remove('active'));
+  document.getElementById(id).classList.add('active');
+  document.getElementById('n-'+id).classList.add('active');
+  render();
+}
+function saveMeta(){
+  localStorage.setItem('metaMes', document.getElementById('metaMes').value || 0);
+  render();
+}
+function calcular(){
+  const custo = Number(document.getElementById('custo').value)||0;
+  const margem = Number(document.getElementById('margem').value)||0;
+  const taxas = Number(document.getElementById('taxas').value)||0;
+  const venda = (custo + taxas) * (1 + margem/100);
+  const lucro = venda - custo - taxas;
+  const box = document.getElementById('resultadoCalc');
+  box.style.display='block';
+  box.innerHTML = `<b>Preço sugerido:</b> ${money(venda)}<br><b>Lucro estimado:</b> ${money(lucro)}<br><span class="small">Margem aplicada: ${margem}%</span>`;
+}
+function addCliente(){
+  const nome=cliNome.value.trim(), whats=cliWhats.value.trim(), pref=cliPref.value.trim();
+  if(!nome) return alert('Informe o nome da cliente.');
+  const arr=get('clientes'); arr.push({nome,whats,pref}); set('clientes',arr);
+  cliNome.value=cliWhats.value=cliPref.value=''; render();
+}
+function addReceber(){
+  const cliente=recCliente.value.trim(), valor=Number(recValor.value)||0, venc=recVenc.value;
+  if(!cliente || !valor) return alert('Informe cliente e valor.');
+  const arr=get('receber'); arr.push({cliente,valor,venc,pago:false}); set('receber',arr);
+  recCliente.value=recValor.value=recVenc.value=''; render();
+}
+function addPedido(){
+  const cliente=pedCliente.value.trim(), produto=pedProduto.value.trim();
+  const venda=Number(pedVenda.value)||0, custo=Number(pedCusto.value)||0;
+  if(!cliente || !produto || !venda) return alert('Informe cliente, produto e valor.');
+  const arr=get('pedidos'); arr.push({cliente,produto,venda,custo,data:new Date().toISOString()}); set('pedidos',arr);
+  pedCliente.value=pedProduto.value=pedVenda.value=pedCusto.value=''; render(); go('home');
+}
+function cobrar(i){
+  const r=get('receber')[i];
+  const msg=`Oi ${r.cliente}, tudo bem? 💎 Passando para lembrar do pagamento de ${money(r.valor)} da sua compra Áquila. Qualquer dúvida me chama.`;
+  window.open(`https://wa.me/?text=${encodeURIComponent(msg)}`,'_blank');
+}
+function shareCatalogo(){
+  const msg='Oi, querida! 💎 Separei algumas novidades da Áquila Joias de Prata 925 para você. Quer que eu te envie o catálogo?';
+  window.open(`https://wa.me/?text=${encodeURIComponent(msg)}`,'_blank');
+}
+function togglePago(i){
+  const arr=get('receber'); arr[i].pago=!arr[i].pago; set('receber',arr); render();
+}
+function del(k,i){
+  const arr=get(k); arr.splice(i,1); set(k,arr); render();
+}
+function render(){
+  const clientes=get('clientes'), receber=get('receber'), pedidos=get('pedidos');
+  const vendas=pedidos.reduce((s,p)=>s+(Number(p.venda)||0),0);
+  const custos=pedidos.reduce((s,p)=>s+(Number(p.custo)||0),0);
+  const rec=receber.filter(r=>!r.pago).reduce((s,r)=>s+(Number(r.valor)||0),0);
+  mVendas.innerText=money(vendas); mLucro.innerText=money(vendas-custos); mReceber.innerText=money(rec); mClientes.innerText=clientes.length;
+  metaMes.value=localStorage.getItem('metaMes')||'';
+  const meta=Number(metaMes.value)||0, pct=meta?Math.min(100,Math.round(vendas/meta*100)):0;
+  metaBar.style.width=pct+'%'; metaTexto.innerText=pct+'% da meta atingida';
+
+  listaClientes.innerHTML = clientes.length ? clientes.map((c,i)=>`
+    <div class="row"><div><b>${c.nome}</b><div class="small">${c.whats||''} ${c.pref?'• '+c.pref:''}</div></div>
+    <button class="danger" style="width:auto" onclick="del('clientes',${i})">Excluir</button></div>`).join('') : '<div class="empty">Nenhuma cliente cadastrada.</div>';
+
+  const hoje = new Date().toISOString().slice(0,10);
+  listaReceber.innerHTML = receber.length ? receber.map((r,i)=>{
+    const atrasado = r.venc && r.venc < hoje && !r.pago;
+    return `<div class="row"><div><b>${r.cliente}</b><div>${money(r.valor)}</div><div class="small">Vence: ${r.venc||'sem data'}</div></div>
+    <div><span class="tag ${r.pago?'paid':atrasado?'overdue':''}">${r.pago?'Pago':atrasado?'Atrasado':'Aberto'}</span>
+    <button class="secondary" onclick="cobrar(${i})">WhatsApp</button>
+    <button class="secondary" onclick="togglePago(${i})">${r.pago?'Reabrir':'Pago'}</button></div></div>`
+  }).join('') : '<div class="empty">Nenhuma cobrança cadastrada.</div>';
+
+  listaPedidos.innerHTML = pedidos.length ? pedidos.map((p,i)=>`
+    <div class="row"><div><b>${p.produto}</b><div class="small">${p.cliente}</div><div>Venda: ${money(p.venda)} • Lucro: ${money((p.venda||0)-(p.custo||0))}</div></div>
+    <button class="danger" style="width:auto" onclick="del('pedidos',${i})">Excluir</button></div>`).join('') : '<div class="empty">Nenhuma venda registrada.</div>';
+}
+render();
+if('serviceWorker' in navigator){navigator.serviceWorker.register('sw.js').catch(()=>{});}
+</script>
+</body>
+</html>
